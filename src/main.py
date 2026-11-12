@@ -2,12 +2,12 @@ attempts = 0    #Счётчик попыток
 cons_num = 56   #Число, которое нужно угадать
 print("Угадай число")   #Вывод названия игры
 while True:     #Основной цикл while
-    command = int(input('''1.Guess
-2.Hint
-3.New
-4.Exit
-Выберете номер команды: '''))       #Вывод меню выбора команд
-    if command == 1:                            #Команда guess
+    command = input('''1.Отгадать число(guess)
+2.Подсказка(hint)
+3.Загадать новое число(new)
+4.Завершить игру(exit)
+Введите номер или название команды(указанное в скобках): ''')       #Вывод меню выбора команд
+    if command == '1' or command == 'guess':                            #Команда guess
         guess = int(input("Введите число: "))
         if guess == cons_num:                   #Проверка угадал ли пользователь число
             attempts += 1                       #Повышение счётчика попыток
@@ -24,14 +24,16 @@ while True:     #Основной цикл while
             else:
                 print("Вы назвали число большее загаданного. Попробуйте ещё раз.")
 
-    elif command == 2:                            #Комманда hint
+    elif command == '2' or command == 'hint':                            #Комманда hint
         if cons_num%2==0:                       #Проверка чётности и вывод соответствующей подсказки
             print("Число чётное.")
         else:
             print("Число нечётное.")
-    elif command == 3:                            #Команда new
+    elif command == '3' or command == 'new':                            #Команда new
         print("Загадываем новое число...")
         attempts = 0                            #Обнуление счётчика
-    elif command == 4:                            #Команда exit
+    elif command == '4' or command == 'exit':                            #Команда exit
         print("Завершаем игру...")
         break                                   #Завершение цикла
+    else:
+        print("Такой команды нет. Попробуйте снова.")
