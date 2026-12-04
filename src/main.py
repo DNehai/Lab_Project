@@ -1,37 +1,44 @@
+from guess_data import *
+last_guess = None
 attempts = 0    #Счётчик попыток
-cons_num = 56   #Число, которое нужно угадать
+hints = 3       #Кол-во подсказок
+secret_num = r.randint(1, 100)  #Число, которое нужно угадать
 print("Угадай число")   #Вывод названия игры
-while True:     #Основной цикл while
-    command = input('''1.Отгадать число(guess)
+print('''1.Отгадать число(guess)
 2.Подсказка(hint)
 3.Загадать новое число(new)
-4.Завершить игру(exit)
-Введите номер или название команды(указанное в скобках): ''')       #Вывод меню выбора команд
-    if command == '1' or command == 'guess':                            #Команда guess
-        guess = int(input("Введите число: "))
-        if guess == cons_num:                   #Проверка угадал ли пользователь число
-            attempts += 1                       #Повышение счётчика попыток
-            print(f'''Вы угадали число! Победа!
-Количество попыток: {attempts}''')              #Вывод текста и кол-ва попыток в случае победа
-            if input("Хотите продолжить?[1 - да|0 - нет]: ") == '1':    #Проверка хочет ли пользователь играть дальше
-                print("Загадываем новое число...")
+4.Завершить игру(exit)''')
+while True:     #Основной цикл while
+    command = input("Введите номер или название команды(ввeдите help для инфструкций): ")       #Вывод меню выбора команд
+    if command == 'help':
+        show_help()
+    elif command == '1' or command == 'guess':                            #Команда guess
+        last_guess = int(input("Введите число: "))
+        attempts += 1
+        game_cont_flag = check_guess(last_guess, secret_num)
+        if game_cont_flag == True:
+            print(f'Кол-во попыток: {attempts}')
+            if input("Хотите продолжить?[1 - да|0 - нет]: ") == '1':  # Проверка хочет ли пользователь играть дальше
+                lo = input("Введите нижнюю границу: ")
+                hi = input("Введите верхнюю границу: ")
+                secret_num = generate_secret(lo, hi)
+                attempts = 0
+                hints = 3
             else:
+                print("Завершаем игру...")
                 break
-        else:
-            attempts += 1                       #Повышение счётчика попыток
-            if guess < cons_num:                #Проверка больше или меньше число загаданного числа и вывод соответсвующего текста
-                print("Вы назвали число меньшее загаданного. Попробуйте ещё раз.")
-            else:
-                print("Вы назвали число большее загаданного. Попробуйте ещё раз.")
-
     elif command == '2' or command == 'hint':                            #Комманда hint
-        if cons_num%2==0:                       #Проверка чётности и вывод соответствующей подсказки
-            print("Число чётное.")
+        if hints == 0:
+            print("Подсказки закончились.")
         else:
-            print("Число нечётное.")
+            hint(secret_num, last_guess)
+            hints -= 1
     elif command == '3' or command == 'new':                            #Команда new
-        print("Загадываем новое число...")
+        lo = input("Введите нижнюю границу: ")
+        hi = input("Введите верхнюю границу: ")
+        secret_num = generate_secret(lo, hi)
         attempts = 0                            #Обнуление счётчика
+        hints = 3
     elif command == '4' or command == 'exit':                            #Команда exit
         print("Завершаем игру...")
         break                                   #Завершение цикла
