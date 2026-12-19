@@ -14,17 +14,28 @@ hints = {
     "bigger_gt2": "Последнее число, которое вы ввели, более чем в 2 раза больше загаданного числа.",
     "smaller_lt2": "Последнее число, которое вы ввели, менее чем в 2 раза меньше загаданного числа.",
     "smaller_gt2": "Последнее число, которое вы ввели, более чем в 2 раза меньше загаданного числа.",
-}           
+}
+
+#Названия видов подсказок: номер "броска кубика" в hint -> название
+hint_names = {
+    1: "чётность числа",
+    2: "квадрат другого числа",
+    3: "сумма цифр",
+    4: "сравнение с последней попыткой",
+    5: "диапазон",
+}
 
 def show_help():                        #Вывод меню
     print('''1.Отгадать число(guess)
 2.Подсказка(hint)
 3.Загадать новое число(new)
-4.Завершить игру(exit)''')
+4.Завершить игру(exit)
+5.Сохранить игру(save)
+6.Загрузить игру(load)''')
 
 def check_guess(secret, guess):
     if guess == secret:       #Проверка угадал ли пользователь число
-        print(hints["win"])   #Вывод текста в случае победы
+        print(hints["win"])
         return True
     if guess < secret:        #Проверка больше или меньше число загаданного числа и вывод соответствующего текста
         print(hints["smaller"])
@@ -38,10 +49,24 @@ def add_guess(guesses, used_guesses, g):
     return guesses, used_guesses
 
 def over_guesses(guesses, secret):
-    return [g for g in guesses if g > secret]       #Генератор списка с условием: попытки больше загаданного
+    return [g for g in guesses if g > secret]
+
+def under_guesses(guesses, secret):
+    marked = [g if g < secret else None for g in guesses]
+    return [g for g in marked if g is not None]
 
 def distances(guesses, secret):
-    return [abs(g - secret) for g in guesses]       #Генератор списка: расстояние каждой попытки до загаданного
+    return [abs(g - secret) for g in guesses]
+
+def describe_guesses(guesses, secret):
+    return [f"Попытка {i}: {g} — " + ("меньше" if g < secret else "больше" if g > secret else "угадано")
+            for i, g in enumerate(guesses, 1)]
+
+def can_compare(secret, guess):
+    return guess is not None and guess != 0 and secret != 0 and secret / 2 != guess and guess / 2 != secret
+
+def available_hints(secret, guess=None):
+    return [name for dice, name in hint_names.items() if dice != 4 or can_compare(secret, guess)]
 
 def hint(secret, guess=None, dice=None):
     if dice is None:          #dice можно задать вручную для тестов, иначе бросаем кубик
@@ -55,9 +80,9 @@ def hint(secret, guess=None, dice=None):
             return hints["square"]
         return hints["not_square"]
     elif dice == 3:
-        sm = sum([int(i) for i in str(abs(secret))])   #Генератор списка из цифр числа
+        sm = sum([int(i) for i in str(abs(secret))])
         return hints["sum"].format(sm)
-    elif dice == 4 and guess is not None and guess != 0 and secret != 0 and secret / 2 != guess and guess / 2 != secret:
+    elif dice == 4 and can_compare(secret, guess):
         if secret < guess:
             if guess / secret < 2:
                 return hints["bigger_lt2"]
